@@ -1,0 +1,297 @@
+{
+  "reviewedAt": "2026-10-18",
+  "classification": "9인제 학습 역할을 찾기 위한 참고 분류",
+  "evidence": "2026-10-12에 보관한 실제 시연·활동 안내 화면을 2026-10-18에 재검토했다. underhand-01, overhand-01, spike-10은 이번에도 앱 플레이어에서 실제 본영상과 활동 안내를 확인했다. 전편 완주·전 영상 재생 재검증은 아니다.",
+  "reviews": [
+    {
+      "id": "underhand-01",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "스스로 올린 공을 아래팔 면으로 받는 시연과 연속 패스 활동 안내를 확인했다.",
+      "youtubeId": "a7o-VFpxiZA",
+      "sourceUrl": "https://www.youtube.com/watch?v=a7o-VFpxiZA"
+    },
+    {
+      "id": "underhand-02",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "손을 모은 올바른 예와 잘못된 예, 팔의 면을 만드는 자세를 확인했다.",
+      "youtubeId": "zdyvPM1bM04",
+      "sourceUrl": "https://www.youtube.com/watch?v=zdyvPM1bM04"
+    },
+    {
+      "id": "underhand-03",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "두 줄에서 언더핸드로 공을 연결하고 이동하는 활동과 방향 조절 안내를 확인했다.",
+      "youtubeId": "NJOHXIj8lbU",
+      "sourceUrl": "https://www.youtube.com/watch?v=NJOHXIj8lbU"
+    },
+    {
+      "id": "underhand-04",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "짝이 던진 공을 언더핸드로 받아 올리는 짝 활동 안내를 확인했다.",
+      "youtubeId": "lZzWmMhPDCQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=lZzWmMhPDCQ"
+    },
+    {
+      "id": "underhand-05",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "바운드한 공을 언더핸드로 받는 시연과 이동·준비 자세 안내를 확인했다.",
+      "youtubeId": "FCY8A6qEPKE",
+      "sourceUrl": "https://www.youtube.com/watch?v=FCY8A6qEPKE"
+    },
+    {
+      "id": "underhand-06",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "낮은 네트를 넘겨 받은 공을 언더핸드로 되돌리는 짝 활동을 확인했다.",
+      "youtubeId": "0g31AAjBbxo",
+      "sourceUrl": "https://www.youtube.com/watch?v=0g31AAjBbxo"
+    },
+    {
+      "id": "underhand-07",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "팔을 모은 준비 자세와 무릎·몸의 높이를 조절하는 자세 연습을 확인했다.",
+      "youtubeId": "oweOC03F5-Y",
+      "sourceUrl": "https://www.youtube.com/watch?v=oweOC03F5-Y"
+    },
+    {
+      "id": "underhand-08",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "벽의 목표를 향해 언더핸드 패스를 반복하는 활동 안내를 확인했다.",
+      "youtubeId": "JZRyHL1mQ88",
+      "sourceUrl": "https://www.youtube.com/watch?v=JZRyHL1mQ88"
+    },
+    {
+      "id": "underhand-09",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "제자리에서 언더핸드로 공을 연속 올리는 개인 연습 안내를 확인했다.",
+      "youtubeId": "XjGcTf8ckyM",
+      "sourceUrl": "https://www.youtube.com/watch?v=XjGcTf8ckyM"
+    },
+    {
+      "id": "underhand-10",
+      "addedTags": [
+        "defense"
+      ],
+      "observation": "마주 선 짝이 언더핸드 패스를 주고받으며 거리와 방향을 맞추는 활동을 확인했다.",
+      "youtubeId": "txTQYs740kg",
+      "sourceUrl": "https://www.youtube.com/watch?v=txTQYs740kg"
+    },
+    {
+      "id": "overhand-01",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "이마 위의 손·손가락 모양과 공을 받치는 위치를 비교하는 시연을 확인했다.",
+      "youtubeId": "13f3InWTjQw",
+      "sourceUrl": "https://www.youtube.com/watch?v=13f3InWTjQw"
+    },
+    {
+      "id": "overhand-02",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "두 줄에서 오버핸드로 공을 연결한 뒤 이동하는 활동 안내를 확인했다.",
+      "youtubeId": "fk3FC2KuAnQ",
+      "sourceUrl": "https://www.youtube.com/watch?v=fk3FC2KuAnQ"
+    },
+    {
+      "id": "overhand-03",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "제자리에서 오버핸드로 머리 위에 공을 연속 올리는 활동을 확인했다.",
+      "youtubeId": "f7chd4aQ0Bc",
+      "sourceUrl": "https://www.youtube.com/watch?v=f7chd4aQ0Bc"
+    },
+    {
+      "id": "overhand-04",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "공 아래에서 이마 위로 받아 올리는 짝 연습의 단계와 안내를 확인했다.",
+      "youtubeId": "_WWkENer3es",
+      "sourceUrl": "https://www.youtube.com/watch?v=_WWkENer3es"
+    },
+    {
+      "id": "overhand-05",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "바운드한 공을 이마 위에서 받아 오버핸드로 올리는 활동을 확인했다.",
+      "youtubeId": "HSbA3pmIc_s",
+      "sourceUrl": "https://www.youtube.com/watch?v=HSbA3pmIc_s"
+    },
+    {
+      "id": "overhand-06",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "네트 너머에서 온 공을 오버핸드로 받아 넘기는 짝 연습을 확인했다.",
+      "youtubeId": "egEym1XEzYc",
+      "sourceUrl": "https://www.youtube.com/watch?v=egEym1XEzYc"
+    },
+    {
+      "id": "overhand-07",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "벽의 목표로 오버핸드 패스를 보내 높이·방향을 조절하는 안내를 확인했다.",
+      "youtubeId": "SMEgYn10aWk",
+      "sourceUrl": "https://www.youtube.com/watch?v=SMEgYn10aWk"
+    },
+    {
+      "id": "overhand-08",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "이마 위 손 모양을 유지하면서 무릎과 팔을 함께 사용하는 자세 연습을 확인했다.",
+      "youtubeId": "2Ur7_dBcIZo",
+      "sourceUrl": "https://www.youtube.com/watch?v=2Ur7_dBcIZo"
+    },
+    {
+      "id": "overhand-09",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "스스로 던진 공을 오버핸드로 받는 단계와 연속 패스 활동을 확인했다.",
+      "youtubeId": "JelzqjeO-Vg",
+      "sourceUrl": "https://www.youtube.com/watch?v=JelzqjeO-Vg"
+    },
+    {
+      "id": "overhand-10",
+      "addedTags": [
+        "setter"
+      ],
+      "observation": "마주 선 짝에게 오버핸드로 공을 연결하고 거리를 바꾸는 활동을 확인했다.",
+      "youtubeId": "ZXxbLQmbRQ8",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZXxbLQmbRQ8"
+    },
+    {
+      "id": "spike-01",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "패스·토스·공격 역할을 바꾸며 연결하는 활동과 공격 준비 동작을 확인했다.",
+      "youtubeId": "Tbt4JMPFhpA",
+      "sourceUrl": "https://www.youtube.com/watch?v=Tbt4JMPFhpA"
+    },
+    {
+      "id": "spike-02",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "공 없이 팔꿈치를 준비하고 스파이크 스윙을 마무리하는 동작을 확인했다.",
+      "youtubeId": "6pAexe_aJW8",
+      "sourceUrl": "https://www.youtube.com/watch?v=6pAexe_aJW8"
+    },
+    {
+      "id": "spike-03",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "도움닫기에서 발을 모아 점프하는 기본 스텝 시연과 활동 안내를 확인했다.",
+      "youtubeId": "Bpgs0YtGFwo",
+      "sourceUrl": "https://www.youtube.com/watch?v=Bpgs0YtGFwo"
+    },
+    {
+      "id": "spike-04",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "스스로 올린 공을 바닥으로 때리고 짝이 받는 입문 타구 활동을 확인했다.",
+      "youtubeId": "ZQx00PqKfww",
+      "sourceUrl": "https://www.youtube.com/watch?v=ZQx00PqKfww"
+    },
+    {
+      "id": "spike-05",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "짝이 올린 공을 네트 앞에서 점프해 잡는 타이밍 연습을 확인했다.",
+      "youtubeId": "Ra-tXUFnY0s",
+      "sourceUrl": "https://www.youtube.com/watch?v=Ra-tXUFnY0s"
+    },
+    {
+      "id": "spike-06",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "언더핸드·오버핸드·스파이크를 순서대로 연결하는 짝 연습을 확인했다.",
+      "youtubeId": "0ax8hQMWcCc",
+      "sourceUrl": "https://www.youtube.com/watch?v=0ax8hQMWcCc"
+    },
+    {
+      "id": "spike-07",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "스스로 올린 공을 높은 곳에서 잡고 착지하는 점프 기초 활동을 확인했다.",
+      "youtubeId": "--zCJt0285g",
+      "sourceUrl": "https://www.youtube.com/watch?v=--zCJt0285g"
+    },
+    {
+      "id": "spike-08",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "스스로 공을 올리는 두 손·한 손 준비 활동을 확인했다. 세터의 연결 토스가 아닌 공격 전 준비 연습으로 분류했다.",
+      "youtubeId": "RJwo6L5Y2wM",
+      "sourceUrl": "https://www.youtube.com/watch?v=RJwo6L5Y2wM"
+    },
+    {
+      "id": "spike-09",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "낮은 네트에서 스스로 올린 공을 상대 코트로 때리는 입문 타구 활동을 확인했다.",
+      "youtubeId": "yVSTSoYl-ec",
+      "sourceUrl": "https://www.youtube.com/watch?v=yVSTSoYl-ec"
+    },
+    {
+      "id": "spike-10",
+      "addedTags": [
+        "left",
+        "right",
+        "center"
+      ],
+      "observation": "짝에게 머리 위에서 공을 던져 주고받는 두 손·한 손 어깨 스윙 준비 활동을 확인했다.",
+      "youtubeId": "Nj3EIFbeYIU",
+      "sourceUrl": "https://www.youtube.com/watch?v=Nj3EIFbeYIU"
+    }
+  ]
+}

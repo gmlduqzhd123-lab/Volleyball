@@ -563,7 +563,7 @@ function Videos({
           </select>
         </label>
       </div>
-      <p className="muted nine-position-filter-note">9인제 학습 역할로 영상을 찾아요. 6인제 영상도 관련 역할로 묶어 보여주며, 원본 영상의 경기 방식과 전문 역할은 그대로예요.</p>
+      <p className="muted nine-position-filter-note">9인제 학습 역할로 영상을 찾아요. 태그는 기초 연습을 연결하는 참고 분류이며, 여러 역할이 같은 영상을 활용할 수 있어요. 원본 영상의 경기 방식과 전문 역할은 그대로이며, 태그 없는 영상은 ‘모든 포지션’에서 볼 수 있어요.</p>
         <div className="tabs video-category-tabs" aria-label="영상 카테고리">
           {videoCategoryTabs.map(
             ([id, name]) => (

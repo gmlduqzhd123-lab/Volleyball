@@ -72,7 +72,7 @@ test('nine-player video position filters combine categories and search without l
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     await page.getByRole('button',{name:'기초 영상',exact:true}).click();
-    const defense=data.filter((v:any)=>v.category==='skill'&&v.positionTags.includes('libero'));
+    const defense=data.filter((v:any)=>v.category==='skill'&&v.positionTags.some((tag:string)=>mapping[tag]==='defense'));
     await expect(page.locator('.video-card')).toHaveCount(defense.length);
     await page.getByRole('textbox',{name:'영상 제목 검색'}).fill(defense[0].title);
     await expect(page.locator('.video-card')).toHaveCount(1);

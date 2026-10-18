@@ -854,7 +854,7 @@ select {
 .detail-save-actions .video-save-actions { border: 0; padding: 0; }
 .collection-panel { padding: 16px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; background: #f1f4e9; }
 .collection-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.collection-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #d8e1d0; border-radius: 8px; color: #284b3d; background: white; font-weight: 700; }
+.collection-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #d8e1d0; border-radius: 8px; color: #284b3d; background: white; font-weight: 700; white-space: nowrap; }
 .collection-tabs button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: white; }
 .collection-tabs button span { font-size: 12px; opacity: .85; }
 .collection-panel > p { margin: 12px 0 0; color: #52634d; font-size: 12px; line-height: 1.8; }
