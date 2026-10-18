@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ShareInstall from "./ShareInstall";
+import { LibraryNotice, PracticeOrder, useLibrary, VideoSaveActions } from "./VideoLibrary";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -246,13 +247,16 @@ function EmptyVideos({ reset }: { reset?: () => void }) {
     </div>
   );
 }
-function VideoCards({ videos }: { videos: Video[] }) {
+function VideoCards({ videos, practiceIds, reorderDisabled = false, showStorageNotice = true }: { videos: Video[]; practiceIds?: string[]; reorderDisabled?: boolean; showStorageNotice?: boolean }) {
   return (
+    <>
+    {showStorageNotice && <LibraryNotice />}
     <div className="video-grid">
       {videos.map((v) => (
+        <article className="video-card-shell" key={v.id}>
+        {practiceIds && <PracticeOrder video={v} ids={practiceIds} disabled={reorderDisabled} />}
         <a
           className="video-card"
-          key={v.id}
           href={`#/video/${encodeURIComponent(v.id)}`}
         >
           <div className="thumbnail">
@@ -285,8 +289,11 @@ function VideoCards({ videos }: { videos: Video[] }) {
             </div>
           </div>
         </a>
+        <VideoSaveActions video={v} />
+        </article>
       ))}
     </div>
+    </>
   );
 }
 function Home({
@@ -485,7 +492,7 @@ function Home({
     </>
   );
 }
-type VideoFilters = { search: string; category: string; position: string };
+type VideoFilters = { search: string; category: string; position: string; collection?: "all" | "favorites" | "practice" };
 function Videos({
   resource,
   filters,
@@ -495,13 +502,20 @@ function Videos({
   filters: VideoFilters;
   onFiltersChange: React.Dispatch<React.SetStateAction<VideoFilters>>;
 }) {
-  const { search, category, position } = filters;
-  const list = filterVideos(
+  const { search, category, position, collection = "all" } = filters;
+  const { library } = useLibrary();
+  const availableIds = new Set(resource.data.map(video => video.id));
+  const favoriteIds = library.favorites.filter(id => availableIds.has(id));
+  const practiceIds = library.practice.filter(id => availableIds.has(id));
+  const filteredVideos = filterVideos(
     resource.data,
     search,
     category,
     position,
   );
+  const list = collection === "practice"
+    ? practiceIds.flatMap(id => filteredVideos.find(video => video.id === id) ?? [])
+    : collection === "favorites" ? filteredVideos.filter(video => favoriteIds.includes(video.id)) : filteredVideos;
   const filtered = Boolean(
     search || position !== "all" || category !== "all",
   );
@@ -512,6 +526,17 @@ function Videos({
         title="배구 영상"
         description="예능배구부터 기초 영상, 프로팀 경기와 초등 배구까지. 보고 싶은 영상을 찾아보세요."
       />
+      <div className="collection-panel">
+        <div className="collection-tabs" role="group" aria-label="내 영상 모아보기">
+          {([['all', '전체 영상', resource.data.length], ['favorites', '즐겨찾기', favoriteIds.length], ['practice', '내 연습 목록', practiceIds.length]] as const).map(([value, label, count]) =>
+            <button key={value} type="button" aria-pressed={collection === value}
+              onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: value })}>
+              {label} <span>{count}</span>
+            </button>)}
+        </div>
+        <p>다시 볼 영상은 즐겨찾기에, 연습할 영상은 내 연습 목록에 담아보세요. 이 브라우저에 저장되며, 브라우저 데이터를 지우면 목록도 지워져요.</p>
+        <LibraryNotice />
+      </div>
       <div className="filter-bar">
         <label className="search-field">
           <Search size={19} />
@@ -554,18 +579,28 @@ function Videos({
           )}
         </div>
       <div className="result-count">
-        총 <b>{list.length}</b>개 영상<span>최신 날짜순</span>
+        총 <b>{list.length}</b>개 영상<span>{collection === "practice" ? "내가 정한 연습 순서" : "최신 날짜순"}</span>
       </div>
+      {collection === "practice" && practiceIds.length > 0 && <p className="practice-hint">
+        {filtered ? <>검색·필터를 초기화하면 연습 순서를 바꿀 수 있어요. <button type="button" className="text-link" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection })}>검색·필터 초기화</button></>
+          : "위·아래 버튼으로 순서를 바꾸고, 영상을 눌러 차례대로 연습해 보세요."}
+      </p>}
       <DataState resource={resource} label="영상 목록" />
       {resource.status === "ready" &&
         (list.length ? (
-          <VideoCards videos={list} />
+          <VideoCards videos={list} practiceIds={collection === "practice" ? practiceIds : undefined} reorderDisabled={filtered} showStorageNotice={false} />
+        ) : collection !== "all" && !filtered ? (
+          <div className="empty library-empty">
+            <h3>{collection === "favorites" ? "즐겨찾는 영상을 모아보세요" : "나만의 연습 순서를 만들어보세요"}</h3>
+            <p>{collection === "favorites" ? "영상의 별 버튼을 누르면 이곳에서 다시 볼 수 있어요." : "영상에서 ‘연습 목록에 담기’를 누르면 이곳에 모여요."}</p>
+            <button type="button" className="button secondary small" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: "all" })}>전체 영상 찾아보기</button>
+          </div>
         ) : (
           <EmptyVideos
             reset={
               filtered
                 ? () => {
-                    onFiltersChange({ search: "", category: "all", position: "all" });
+                    onFiltersChange({ search: "", category: "all", position: "all", collection });
                   }
                 : undefined
             }
@@ -613,6 +648,7 @@ function VideoDetail({
       {v.matchInfo && <p>{v.matchInfo}</p>}
       {v.summary && <p className="video-detail-summary">{v.summary}</p>}
       {!!v.skillTags?.length && <div className="tags">{v.skillTags.map(t => <span key={t}>{t}</span>)}</div>}
+      <div className="detail-save-actions"><VideoSaveActions video={v} /><LibraryNotice /></div>
       <div className="player">
         {play ? (
           <iframe
@@ -648,6 +684,7 @@ function VideoDetail({
       </div>
       <h2>함께 볼 영상</h2>
       <VideoCards
+        showStorageNotice={false}
         videos={filterVideos(resource.data, "", v.category)
           .filter((other) => other.id !== v.id)
           .slice(0, 3)}

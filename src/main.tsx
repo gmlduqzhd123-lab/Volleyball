@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { VideoLibraryProvider } from "./VideoLibrary";
 import "./styles.css";
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -10,6 +11,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 }
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <VideoLibraryProvider><App /></VideoLibraryProvider>
   </React.StrictMode>,
 );

@@ -844,6 +844,29 @@ select {
   border-radius: 11px;
   overflow: hidden;
 }
+.video-card-shell { min-width: 0; display: flex; flex-direction: column; background: white; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+.video-card-shell .video-card { display: block; flex: 1; border: 0; border-radius: 0; }
+.video-save-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.video-save-actions button { flex: 1 1 110px; min-height: 44px; padding: 9px 8px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #f5f7ef; color: #244c3e; border: 1px solid #d8e1d0; border-radius: 8px; font-size: 12px; line-height: 1.5; }
+.video-save-actions button[aria-pressed="true"] { background: #e6efdc; border-color: #78936a; color: #244c3e; }
+.video-save-actions svg { flex-shrink: 0; }
+.detail-save-actions { margin: 20px 0; max-width: 620px; }
+.detail-save-actions .video-save-actions { border: 0; padding: 0; }
+.collection-panel { padding: 16px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; background: #f1f4e9; }
+.collection-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.collection-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #d8e1d0; border-radius: 8px; color: #284b3d; background: white; font-weight: 700; }
+.collection-tabs button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: white; }
+.collection-tabs button span { font-size: 12px; opacity: .85; }
+.collection-panel > p { margin: 12px 0 0; color: #52634d; font-size: 12px; line-height: 1.8; }
+.library-notice, .collection-panel > .library-notice { color: #7a411f; background: #fff4e5; padding: 12px; border-radius: 8px; font-size: 13px; }
+.practice-order { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #f1f4e9; border-bottom: 1px solid var(--line); font-size: 13px; }
+.practice-order span { margin-right: auto; }
+.practice-order button { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: white; border: 1px solid #d8e1d0; border-radius: 8px; }
+.practice-order button:disabled { opacity: .4; cursor: default; }
+.practice-hint { font-size: 13px; line-height: 1.8; color: #52634d; margin: 0 0 16px; }
+@media (max-width: 420px) {
+  .collection-tabs button { flex: 1 1 100px; padding: 10px; }
+}
 .thumbnail {
   aspect-ratio: 16/9;
   position: relative;
