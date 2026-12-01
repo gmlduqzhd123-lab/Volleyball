@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ShareInstall from "./ShareInstall";
+import { SkillDiagram } from "./SkillDiagram";
 import { LibraryNotice, PracticeOrder, useLibrary, VideoSaveActions } from "./VideoLibrary";
 import { availablePracticeVideos } from "./useVideoLibrary";
 import {
@@ -28,6 +29,7 @@ import {
   categoryNames,
   videoCategoryTabs,
   filterVideos,
+  relatedVideos,
   parseYoutubeUrl,
   positionNames,
   videoPositionTags,
@@ -644,10 +646,12 @@ function Videos({
 }
 function VideoDetail({
   resource,
+  skills,
   id,
   listRoute,
 }: {
   resource: Resource<Video>;
+  skills: Resource<Skill>;
   id: string;
   listRoute: VideoListRoute;
 }) {
@@ -732,13 +736,14 @@ function VideoDetail({
           </>}
         </div>
       )}
-      <h2>함께 볼 영상</h2>
-      <VideoCards
-        showStorageNotice={false}
-        videos={filterVideos(resource.data, "", v.category)
-          .filter((other) => other.id !== v.id)
-          .slice(0, 3)}
-      />
+      <section aria-labelledby="related-videos-title">
+        <h2 id="related-videos-title">함께 볼 영상</h2>
+        <DataState resource={skills} label="기술별 추천 자료" />
+        {skills.status === "ready" && <VideoCards
+          showStorageNotice={false}
+          videos={relatedVideos(v, resource.data, skills.data)}
+        />}
+      </section>
     </>
   );
 }
@@ -919,10 +924,7 @@ function Skills({ resource }: { resource: Resource<Skill> }) {
         {resource.data.map((s, i) => (
           <a className="skill-card" href={`#/skill/${s.id}`} key={s.id}>
             <div className={`skill-illustration skill-tone-${i % 3}`}>
-              <span className="skill-index">
-                LESSON {String(i + 1).padStart(2, "0")}
-              </span>
-              <SkillDiagram variant={i} />
+              <SkillDiagram skillId={s.id} />
             </div>
             <div className="skill-copy">
               <span className="tag">입문</span>
@@ -937,58 +939,6 @@ function Skills({ resource }: { resource: Resource<Skill> }) {
         ))}
       </div>
     </>
-  );
-}
-function SkillDiagram({ variant = 0 }: { variant?: number }) {
-  return (
-    <svg
-      viewBox="0 0 260 130"
-      role="img"
-      aria-label="낮은 준비 자세와 공의 움직임 개념도"
-    >
-      <path
-        d="M30 115 H230"
-        stroke="#527e68"
-        strokeWidth="2"
-        strokeDasharray="4 5"
-      />
-      <circle
-        cx="122"
-        cy="29"
-        r="12"
-        fill="#ff966c"
-        stroke="#183f34"
-        strokeWidth="3"
-      />
-      <path
-        d="M120 43 L110 72 L138 86 M110 72 L86 92 L79 113 M138 86 L156 113 M116 51 L145 65 L181 62 M124 51 L153 62"
-        stroke="#183f34"
-        strokeWidth="7"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle
-        cx={variant % 2 ? 185 : 191}
-        cy={variant % 2 ? 24 : 51}
-        r="12"
-        fill="#f5c754"
-        stroke="#183f34"
-        strokeWidth="2"
-      />
-      <path
-        d="M189 31 Q174 -1 139 9"
-        stroke="#183f34"
-        strokeWidth="2"
-        strokeDasharray="4 4"
-        fill="none"
-      />
-      <path
-        d="M146 3 L137 9 L147 14"
-        fill="none"
-        stroke="#183f34"
-        strokeWidth="2"
-      />
-    </svg>
   );
 }
 function SkillDetail({
@@ -1033,7 +983,8 @@ function SkillDetail({
         </section>
       )}
       <div className="lesson-layout">
-        <div>
+        <SkillDiagram skillId={s.id} withCaption />
+        <div className="lesson-instructions">
           <div className="notice">
             <b>준비 자세</b>
             <p>{s.preparation}</p>
@@ -1049,10 +1000,6 @@ function SkillDetail({
           </ol>
         </div>
         <aside className="lesson-aside">
-          <SkillDiagram />
-          <span className="muted">
-            준비 자세 개념도 · 실제 동작은 단계 설명을 참고하세요
-          </span>
           <h3>초보자가 자주 하는 실수</h3>
           {s.mistakes.map((m) => (
             <p key={m}>• {m}</p>
@@ -1781,7 +1728,7 @@ export default function App() {
       break;
     }
     case "video":
-      content = <VideoDetail key={id} resource={videos} id={id} listRoute={videoListRoute} />;
+      content = <VideoDetail key={id} resource={videos} skills={skills} id={id} listRoute={videoListRoute} />;
       break;
     case "beginner":
       content = <Beginner terms={terms} rules={rules} />;

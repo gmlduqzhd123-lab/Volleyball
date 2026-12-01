@@ -1082,9 +1082,10 @@ select {
   color: #b76334;
 }
 .skill-illustration {
-  height: 182px;
-  position: relative;
-  padding: 20px;
+  height: 190px;
+  padding: 8px 16px;
+  display: grid;
+  place-items: center;
 }
 .skill-tone-0 {
   background: #e5edda;
@@ -1095,14 +1096,10 @@ select {
 .skill-tone-2 {
   background: #f3edcc;
 }
-.skill-index {
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: #6a7c5e;
-}
 .skill-illustration svg {
   width: 100%;
-  height: 120px;
+  height: 100%;
+  min-height: 0;
 }
 .skill-copy {
   padding: 24px;
@@ -1116,30 +1113,49 @@ select {
 }
 .lesson-layout {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 35px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-areas: "instructions motion" "instructions tips";
+  gap: 18px 35px;
+  align-items: start;
+}
+.lesson-instructions { grid-area: instructions; }
+.skill-motion {
+  grid-area: motion;
+  margin: 0;
+  padding: 18px;
+  background: #f2f5e9;
+  border: 1px solid #dbe5d0;
+  border-radius: 12px;
+}
+.skill-motion > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+}
+.skill-motion figcaption {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+  color: #244c3e;
 }
 .lesson-layout h2 {
   margin-top: 30px;
 }
 .lesson-aside {
+  grid-area: tips;
   background: #eef2e7;
   border: 1px solid #dbe5d0;
   padding: 27px;
   border-radius: 12px;
 }
-.lesson-aside svg {
-  width: 100%;
-  height: 140px;
-}
-.lesson-aside .muted {
-  display: block;
-  font-size: 10px;
-}
 .lesson-aside h3 {
   font-size: 17px;
   margin: 24px 0 13px;
 }
+.lesson-aside h3:first-child { margin-top: 0; }
 .lesson-aside p {
   font-size: 13px;
 }
@@ -2039,10 +2055,7 @@ select {
     font-size: 22px;
   }
   .skill-illustration {
-    height: 170px;
-  }
-  .skill-illustration svg {
-    height: 120px;
+    height: 180px;
   }
   .skill-copy {
     padding: 22px;
@@ -2056,6 +2069,7 @@ select {
   .lesson-aside {
     padding: 23px;
   }
+  .lesson-layout { grid-template-areas: "motion" "instructions" "tips"; }
   .court-panel {
     padding: 22px 16px;
   }

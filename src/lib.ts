@@ -175,6 +175,41 @@ export function filterVideos(
     })
     .sort((a, b) => (b.uploadDate ?? b.date).localeCompare(a.uploadDate ?? a.date) || a.id.localeCompare(b.id));
 }
+
+function matchesSkill(video: Video, skill: Skill): boolean {
+  if (skill.videoIds.includes(video.id)) return true;
+  const normalize = (tag: string) => tag.replace(/\s+/g, "").toLowerCase();
+  const name = normalize(skill.name);
+  return video.skillTags?.some(tag => {
+    const key = normalize(tag);
+    return key === name || key === skill.id;
+  }) ?? false;
+}
+
+export function relatedVideos(current: Video, catalog: Video[], skills: Skill[]): Video[] {
+  const lessons = skills.filter(skill => matchesSkill(current, skill));
+  const roles = videoPositionTags(current);
+  const sameSkill: Video[] = [];
+  const sameRole: Video[] = [];
+  const sameCategory: Video[] = [];
+  // The catalog's normal newest-first order is retained within each group.
+  for (const candidate of filterVideos(catalog)) {
+    if (candidate.id === current.id) continue;
+    if (lessons.some(skill => matchesSkill(candidate, skill))) sameSkill.push(candidate);
+    else if (videoPositionTags(candidate).some(role => roles.includes(role))) sameRole.push(candidate);
+    else if (candidate.category === current.category) sameCategory.push(candidate);
+  }
+  const seen = new Set([current.youtubeId]);
+  const result: Video[] = [];
+  for (const video of [...sameSkill, ...sameRole, ...sameCategory]) {
+    if (seen.has(video.youtubeId)) continue;
+    seen.add(video.youtubeId);
+    result.push(video);
+    if (result.length === 3) break;
+  }
+  return result;
+}
+
 // Fixed court positions 1..6; moving clockwise sends 2 → 1 → 6 → 5 → 4 → 3 → 2.
 export function rotatedPlayers(turn: number): number[] {
   return Array.from({ length: 6 }, (_, i) => ((i + turn) % 6) + 1);
