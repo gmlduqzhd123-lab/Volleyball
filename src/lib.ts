@@ -48,6 +48,7 @@ export type Quiz = {
   choices: string[];
   correctIndex: number;
   explanation: string;
+  ruleId?: string;
 };
 export type Rule = {
   id: string;
@@ -239,7 +240,9 @@ export function validateLearning(name: string, input: unknown): unknown[] {
         !Number.isInteger(row.correctIndex) ||
         row.correctIndex < 0 ||
         row.correctIndex > 3 ||
-        typeof row.explanation !== "string"
+        typeof row.explanation !== "string" ||
+        (row.ruleId !== undefined &&
+          (typeof row.ruleId !== "string" || !/^[a-z0-9-]+$/.test(row.ruleId)))
       )
         throw Error("퀴즈 항목 오류");
     } else {

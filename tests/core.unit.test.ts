@@ -9,7 +9,7 @@ import {
   rotatedPlayers,
   quizScore,
 } from "../src/lib";
-import type { Video, Quiz } from "../src/lib";
+import type { Video, Quiz, Rule } from "../src/lib";
 const video: Video = {
   id: "v1",
   youtubeId: "M7lc1UVf-VE",
@@ -184,16 +184,21 @@ describe("learning data", () => {
       ).size,
     ).toBe(6);
   });
-  it("all quiz questions have four choices and a valid answer", () => {
+  it("all quiz questions have four choices, a valid answer, and a related rule", () => {
     const qs = JSON.parse(
       readFileSync("public/data/quizzes.json", "utf8").replace(/^\uFEFF/, ""),
     ) as Quiz[];
+    const rules = JSON.parse(
+      readFileSync("public/data/rules.json", "utf8").replace(/^\uFEFF/, ""),
+    ) as Rule[];
+    const ruleIds = rules.map(rule => rule.id);
     expect(qs).toHaveLength(10);
     for (const q of qs) {
       expect(q.choices).toHaveLength(4);
       expect(q.correctIndex).toBeGreaterThanOrEqual(0);
       expect(q.correctIndex).toBeLessThan(4);
       expect(q.explanation.length).toBeGreaterThan(5);
+      expect(ruleIds).toContain(q.ruleId);
     }
     expect(
       quizScore(

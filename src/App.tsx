@@ -750,13 +750,33 @@ function VideoDetail({
 function Beginner({
   terms,
   rules,
+  initialRuleId,
+  onReturnToQuiz,
 }: {
   terms: Resource<Term>;
   rules: Resource<Rule>;
+  initialRuleId?: string;
+  onReturnToQuiz?: () => void;
 }) {
-  const [tab, setTab] = useState("terms"),
+  const [tab, setTab] = useState(initialRuleId ? "rules" : "terms"),
     [search, setSearch] = useState(""),
     [topic, setTopic] = useState("all");
+  const linkedRuleHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const heading = linkedRuleHeading.current;
+    if (!heading || rules.status !== "ready") return;
+    const scrollToRule = () => heading.closest("article")?.scrollIntoView({ block: "start", behavior: "instant" });
+    heading.focus({ preventScroll: true });
+    scrollToRule();
+    // The Korean web font can change card heights on a narrow screen.
+    let cancelled = false;
+    void document.fonts.ready.then(() => {
+      if (cancelled || document.activeElement !== heading) return;
+      const { top, bottom } = heading.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) scrollToRule();
+    });
+    return () => { cancelled = true; };
+  }, [initialRuleId, rules.status]);
   const list = terms.data
     .filter(
       (t) =>
@@ -886,12 +906,22 @@ function Beginner({
           <DataState resource={rules} label="규칙 자료" />
           <div className="rules-grid">
             {rules.data.map((r) => (
-              <article className="rule-card" key={r.id}>
+              <article className="rule-card" id={`rule-${r.id}`} key={r.id}>
                 <span className="rule-symbol">{r.symbol}</span>
                 <div>
-                  <h3>{r.name}</h3>
+                  <h3
+                    ref={r.id === initialRuleId ? linkedRuleHeading : undefined}
+                    tabIndex={r.id === initialRuleId ? -1 : undefined}
+                  >
+                    {r.name}
+                  </h3>
                   <p>{r.summary}</p>
                   <div className="example">{r.example}</div>
+                  {r.id === initialRuleId && onReturnToQuiz && (
+                    <button type="button" className="button small secondary" onClick={onReturnToQuiz}>
+                      퀴즈로 돌아가기
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
@@ -1191,14 +1221,32 @@ function Positions({ resource, videos, initialRole = "" }: {
     </>
   );
 }
-function QuizPage({ resource }: { resource: Resource<Quiz> }) {
+type QuizAttempt = {
+  reviewIds: string[] | null;
+  answers: number[];
+  choice: number | null;
+  submitted: boolean;
+};
+
+const emptyQuizAttempt: QuizAttempt = { reviewIds: null, answers: [], choice: null, submitted: false };
+
+function QuizRuleLink({ question, id }: { question: Quiz; id: string }) {
+  if (!question.ruleId) return null;
+  return <a id={id} className="quiz-rule-link" href={`#/beginner/rule/${encodeURIComponent(question.ruleId)}`}>
+    관련 9인제 규칙 보기
+    <ArrowRight size={16} aria-hidden="true" />
+  </a>;
+}
+
+function QuizPage({ resource, attempt, setAttempt }: {
+  resource: Resource<Quiz>;
+  attempt: QuizAttempt;
+  setAttempt: React.Dispatch<React.SetStateAction<QuizAttempt>>;
+}) {
   const quizHeading = useRef<HTMLHeadingElement>(null);
   const movedThroughQuiz = useRef(false);
-  const [answers, setAnswers] = useState<number[]>([]),
-    [choice, setChoice] = useState<number | null>(null),
-    [submitted, setSubmitted] = useState(false),
-    [finished, setFinished] = useState(false),
-    [storage, setStorage] = useState("");
+  const { answers, choice, submitted, reviewIds } = attempt;
+  const [storage, setStorage] = useState("");
   const [previous, setPrevious] = useState("");
   useEffect(() => {
     try {
@@ -1214,8 +1262,12 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
       );
     }
   }, []);
-  const questions = resource.data;
+  const questions = reviewIds
+    ? resource.data.filter(question => reviewIds.includes(question.id))
+    : resource.data;
   const q = questions[answers.length];
+  const finished = questions.length > 0 && answers.length === questions.length;
+  const incorrect = finished ? questions.filter((question, index) => answers[index] !== question.correctIndex) : [];
   useEffect(() => {
     if (!movedThroughQuiz.current) return;
     quizHeading.current?.focus({ preventScroll: true });
@@ -1224,29 +1276,31 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
   function next() {
     if (!submitted || choice === null || finished) return;
     movedThroughQuiz.current = true;
-    const updated = [...answers, choice!];
-    setAnswers(updated);
-    setChoice(null);
-    setSubmitted(false);
-    if (updated.length === questions.length) {
-      setFinished(true);
+    const updated = [...answers, choice];
+    setAttempt({ ...attempt, answers: updated, choice: null, submitted: false });
+    if (!reviewIds && updated.length === questions.length) {
+      const score = quizScore(questions, updated);
       try {
         localStorage.setItem(
           "volleyball-quiz-result",
           JSON.stringify({
             ruleSet: "nine-player-v1",
-            score: quizScore(questions, updated),
+            score,
             total: questions.length,
             completedAt: new Date().toISOString(),
           }),
         );
-        setPrevious(`지난 기록 ${quizScore(questions, updated)} / ${questions.length}점`);
+        setPrevious(`지난 기록 ${score} / ${questions.length}점`);
       } catch {
         setStorage(
           "기록을 저장하지 못했지만 결과는 아래에서 확인할 수 있어요.",
         );
       }
     }
+  }
+  function restart(ids: string[] | null = null) {
+    movedThroughQuiz.current = true;
+    setAttempt({ ...emptyQuizAttempt, reviewIds: ids });
   }
   return (
     <>
@@ -1267,12 +1321,26 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
         ) : finished ? (
           <section className="quiz-result">
             <Trophy size={55} />
-            <h2 ref={quizHeading} tabIndex={-1}>첫 랠리, 멋지게 완료!</h2>
+            <h2 ref={quizHeading} tabIndex={-1}>{reviewIds ? "오답 복습을 마쳤어요!" : "첫 랠리, 멋지게 완료!"}</h2>
             <p className="score">
               {quizScore(questions, answers)}
               <span> / {questions.length}</span>
             </p>
-            <p>완료 기록은 이 브라우저에만 저장돼요.</p>
+            <p>{reviewIds ? previous || "틀렸던 문제를 다시 풀었어요." : "완료 기록은 이 브라우저에만 저장돼요."}</p>
+            <div className="quiz-result-actions">
+              {incorrect.length > 0 && (
+                <button type="button" className="button"
+                  onClick={() => restart(incorrect.map(question => question.id))}>
+                  틀린 문제만 다시 풀기
+                  <RotateCcw size={18} aria-hidden="true" />
+                </button>
+              )}
+              <button type="button" className={`button${incorrect.length ? " secondary" : ""}`}
+                onClick={() => restart()}>
+                다시 풀기
+                <RotateCcw size={18} aria-hidden="true" />
+              </button>
+            </div>
             <div className="result-review">
               {questions.map((q, i) => (
                 <div key={q.id}>
@@ -1288,29 +1356,17 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
                   </h3>
                   <p>정답: {q.choices[q.correctIndex]}</p>
                   <p>{q.explanation}</p>
+                  {answers[i] !== q.correctIndex && <QuizRuleLink question={q} id={`quiz-result-rule-${q.id}`} />}
                 </div>
               ))}
             </div>
-            <button
-              className="button"
-              onClick={() => {
-                movedThroughQuiz.current = true;
-                setAnswers([]);
-                setChoice(null);
-                setSubmitted(false);
-                setFinished(false);
-              }}
-            >
-              다시 풀기
-              <RotateCcw size={18} />
-            </button>
           </section>
         ) : (
           q && (
             <section className="quiz-card">
               <div className="quiz-progress">
                 <span>
-                  QUESTION {String(answers.length + 1).padStart(2, "0")}
+                  {reviewIds ? "오답 복습" : `QUESTION ${String(answers.length + 1).padStart(2, "0")}`}
                 </span>
                 <span>
                   {answers.length + 1} / {questions.length}
@@ -1329,7 +1385,7 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
                     disabled={submitted}
                     className={`${choice === i ? "selected" : ""} ${submitted && i === q.correctIndex ? "right-answer" : ""}`}
                     aria-pressed={choice === i}
-                    onClick={() => setChoice(i)}
+                    onClick={() => setAttempt({ ...attempt, choice: i })}
                   >
                     <span>{i + 1}</span>
                     {c}
@@ -1339,16 +1395,14 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
               </div>
               {submitted ? (
                 <>
-                  <div
-                    className={`answer-explanation ${choice === q.correctIndex ? "correct" : "incorrect"}`}
-                    role="status"
-                  >
-                    <b>
-                      {choice === q.correctIndex
-                        ? "정답이에요!"
-                        : "다음에는 기억할 수 있어요."}
-                    </b>
-                    <p>{q.explanation}</p>
+                  <div className={`answer-explanation ${choice === q.correctIndex ? "correct" : "incorrect"}`}>
+                    <div role="status">
+                      <b>
+                        {choice === q.correctIndex ? "정답이에요!" : "다음에는 기억할 수 있어요."}
+                      </b>
+                      <p>{q.explanation}</p>
+                    </div>
+                    {choice !== q.correctIndex && <QuizRuleLink question={q} id="quiz-explanation-rule" />}
                   </div>
                   <button className="button" onClick={next}>
                     {answers.length === questions.length - 1
@@ -1361,7 +1415,7 @@ function QuizPage({ resource }: { resource: Resource<Quiz> }) {
                 <button
                   className="button"
                   disabled={choice === null}
-                  onClick={() => setSubmitted(true)}
+                  onClick={() => setAttempt({ ...attempt, submitted: true })}
                 >
                   정답 확인
                   <Check size={18} />
@@ -1633,6 +1687,10 @@ export default function App() {
   );
   const returnToCard = useRef<VideoListOrigin | null>(null);
   const focusAfterNavigation = useRef(false);
+  const [quizAttempt, setQuizAttempt] = useState<QuizAttempt>(emptyQuizAttempt);
+  const [ruleOpenedFromQuiz, setRuleOpenedFromQuiz] = useState(false);
+  const quizRuleLink = useRef<string | null>(null);
+  const returnToQuizLink = useRef<string | null>(null);
   const [videoListRoute, setVideoListRoute] = useState<VideoListRoute>(listOrigin.current?.route ?? "videos");
   const main = useRef<HTMLElement>(null);
   const videos = useData<Video>("videos", validateVideos),
@@ -1641,10 +1699,15 @@ export default function App() {
     positions = useData<Position>("positions"),
     quizzes = useData<Quiz>("quizzes"),
     rules = useData<Rule>("rules");
-  function rememberListCard(event: React.MouseEvent<HTMLElement>) {
-    if (!isVideoListRoute(route)) return;
+  function rememberNavigationSource(event: React.MouseEvent<HTMLElement>) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const card = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.video-card");
+    if (!(event.target instanceof Element)) return;
+    if (route === "quiz") {
+      quizRuleLink.current = event.target.closest<HTMLAnchorElement>("a.quiz-rule-link")?.id ?? null;
+      return;
+    }
+    if (!isVideoListRoute(route)) return;
+    const card = event.target.closest<HTMLAnchorElement>("a.video-card");
     if (!card) return;
     listOrigin.current = {
       route, filters: listFilters[route] ?? initialVideoFilters(route), cardHash: card.hash,
@@ -1657,7 +1720,16 @@ export default function App() {
     history.scrollRestoration = "manual";
     const update = (event: HashChangeEvent) => {
       const nextRoute = location.hash.slice(2) || "home";
-      const fromDetail = new URL(event.oldURL).hash.startsWith("#/video/");
+      const previousRoute = new URL(event.oldURL).hash.slice(2);
+      const fromDetail = previousRoute.startsWith("video/");
+      const fromQuizRule = previousRoute.startsWith("beginner/rule/") && quizRuleLink.current !== null;
+      const openingQuizRule = previousRoute === "quiz" && quizRuleLink.current !== null && nextRoute.startsWith("beginner/rule/");
+      setRuleOpenedFromQuiz(openingQuizRule);
+      returnToQuizLink.current = fromQuizRule && nextRoute === "quiz" ? quizRuleLink.current : null;
+      if (!openingQuizRule && nextRoute !== "quiz") {
+        quizRuleLink.current = null;
+        setQuizAttempt(emptyQuizAttempt);
+      }
       const origin = listOrigin.current;
       returnToCard.current = null;
       if (nextRoute.startsWith("video/")) {
@@ -1697,11 +1769,18 @@ export default function App() {
     if (origin && videos.status === "ready") {
       restoreVideoCard(main.current, origin);
     } else {
-      window.scrollTo(0, 0);
-      main.current.focus({ preventScroll: true });
+      const link = returnToQuizLink.current && document.getElementById(returnToQuizLink.current);
+      returnToQuizLink.current = null;
+      if (link) {
+        link.focus({ preventScroll: true });
+        link.scrollIntoView({ block: "center" });
+      } else {
+        window.scrollTo(0, 0);
+        main.current.focus({ preventScroll: true });
+      }
     }
   }, [route, videos.status]);
-  const [page, rawId] = route.split("/");
+  const [page, rawId, rawRuleId] = route.split("/");
   const activeMenu = page === "pro" || page === "video" ? "videos" : page === "skill" ? "skills" : page;
   let id = "";
   try {
@@ -1731,7 +1810,8 @@ export default function App() {
       content = <VideoDetail key={id} resource={videos} skills={skills} id={id} listRoute={videoListRoute} />;
       break;
     case "beginner":
-      content = <Beginner terms={terms} rules={rules} />;
+      content = <Beginner terms={terms} rules={rules} initialRuleId={id === "rule" ? rawRuleId : undefined}
+        onReturnToQuiz={ruleOpenedFromQuiz ? () => history.back() : undefined} />;
       break;
     case "skills":
       content = <Skills resource={skills} />;
@@ -1743,7 +1823,7 @@ export default function App() {
       content = <Positions resource={positions} initialRole={id} videos={videos} />;
       break;
     case "quiz":
-      content = <QuizPage resource={quizzes} />;
+      content = <QuizPage resource={quizzes} attempt={quizAttempt} setAttempt={setQuizAttempt} />;
       break;
     case "editor":
       content = <Editor videos={videos} />;
@@ -1821,7 +1901,7 @@ export default function App() {
       </header>
       <main
         id="main"
-        onClickCapture={rememberListCard}
+        onClickCapture={rememberNavigationSource}
         tabIndex={-1}
         ref={main}
         className="container"

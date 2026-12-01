@@ -118,7 +118,7 @@ test("10 question scoring, feedback, storage and retry", async ({ page }) => {
       () => JSON.parse(localStorage.getItem("volleyball-quiz-result")!).total,
     ),
   ).toBe(10);
-  await page.getByRole("button", { name: "다시 풀기" }).click();
+  await page.getByRole("button", { name: "다시 풀기", exact: true }).click();
   await expect(page.locator(".quiz-progress")).toContainText("1 / 10");
   await page.reload();
   await expect(page.getByText("지난 기록 3 / 10점")).toBeVisible();

@@ -1051,6 +1051,7 @@ select {
   gap: 20px;
 }
 .rule-card {
+  scroll-margin-block-start: 16px;
   padding: 25px;
   background: #fff;
   border: 1px solid var(--line);
@@ -1403,6 +1404,18 @@ select {
   font-size: 13px;
   margin: 9px 0 0;
 }
+.quiz-rule-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .correct {
   background: #e8f1df;
   color: #3d6836;
@@ -1424,6 +1437,12 @@ select {
 }
 .quiz-result h2 {
   margin-top: 22px;
+}
+.quiz-result-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .score {
   font-size: 64px;
