@@ -156,13 +156,23 @@ export function filterVideos(
   category = "all",
   position = "all",
 ) {
+  const query = search.trim().toLowerCase();
+  const compactQuery = query.replace(/\s+/g, "");
+  const searchedRole = Object.entries(positionNames).find(
+    ([, name]) => name.replace(/\s+/g, "") === compactQuery,
+  )?.[0];
+  const selectedRole = legacyPositionAliases[position] ?? position;
   return videos
-    .filter(
-      (v) =>
-        `${v.title} ${v.channel ?? ""} ${v.summary ?? ""} ${(v.skillTags ?? []).join(" ")}`.toLowerCase().includes(search.trim().toLowerCase()) &&
-        (category === "all" || v.category === category) &&
-        (position === "all" || videoPositionTags(v).includes(legacyPositionAliases[position] ?? position)),
-    )
+    .filter((v) => {
+      if (category !== "all" && v.category !== category) return false;
+      if (selectedRole !== "all" || searchedRole) {
+        const roles = videoPositionTags(v);
+        if (selectedRole !== "all" && !roles.includes(selectedRole)) return false;
+        if (searchedRole) return roles.includes(searchedRole);
+      }
+      return `${v.title} ${v.channel ?? ""} ${v.summary ?? ""} ${(v.skillTags ?? []).join(" ")}`
+        .toLowerCase().includes(query);
+    })
     .sort((a, b) => (b.uploadDate ?? b.date).localeCompare(a.uploadDate ?? a.date) || a.id.localeCompare(b.id));
 }
 // Fixed court positions 1..6; moving clockwise sends 2 → 1 → 6 → 5 → 4 → 3 → 2.

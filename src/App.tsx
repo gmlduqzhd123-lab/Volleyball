@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ShareInstall from "./ShareInstall";
 import { LibraryNotice, PracticeOrder, useLibrary, VideoSaveActions } from "./VideoLibrary";
 import {
@@ -520,50 +520,49 @@ function Videos({
     search || position !== "all" || category !== "all",
   );
   return (
-    <>
-      <PageTitle
-        eyebrow="VOLLEYBALL VIDEOS"
-        title="배구 영상"
-        description="예능배구부터 기초 영상, 프로팀 경기와 초등 배구까지. 보고 싶은 영상을 찾아보세요."
-      />
-      <div className="collection-panel">
-        <div className="collection-tabs" role="group" aria-label="내 영상 모아보기">
-          {([['all', '전체 영상', resource.data.length], ['favorites', '즐겨찾기', favoriteIds.length], ['practice', '내 연습 목록', practiceIds.length]] as const).map(([value, label, count]) =>
-            <button key={value} type="button" aria-pressed={collection === value}
-              onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: value })}>
-              {label} <span>{count}</span>
-            </button>)}
+    <div className="video-catalog">
+      <div className="catalog-controls">
+        <PageTitle
+          eyebrow="VOLLEYBALL VIDEOS"
+          title="배구 영상"
+          description="예능배구부터 기초 영상, 프로팀 경기와 초등 배구까지. 보고 싶은 영상을 찾아보세요."
+        />
+        <div className="collection-panel">
+          <div className="collection-tabs" role="group" aria-label="내 영상 모아보기">
+            {([['all', '전체 영상', resource.data.length], ['favorites', '즐겨찾기', favoriteIds.length], ['practice', '내 연습 목록', practiceIds.length]] as const).map(([value, label, count]) =>
+              <button key={value} type="button" aria-pressed={collection === value}
+                onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: value })}>
+                {label} <span>{count}</span>
+              </button>)}
+          </div>
+          <LibraryNotice />
         </div>
-        <p>다시 볼 영상은 즐겨찾기에, 연습할 영상은 내 연습 목록에 담아보세요. 이 브라우저에 저장되며, 브라우저 데이터를 지우면 목록도 지워져요.</p>
-        <LibraryNotice />
-      </div>
-      <div className="filter-bar">
-        <label className="search-field">
-          <Search size={19} />
-          <input
-            aria-label="영상 제목 검색"
-            placeholder="어떤 영상을 찾고 있나요?"
-            value={search}
-            onChange={(e) => onFiltersChange(current => ({ ...current, search: e.target.value }))}
-          />
-        </label>
-        <label className="select-field">
-          포지션 (9인제)
-          <select
-            aria-label="포지션 (9인제)"
-            value={position}
-            onChange={(e) => onFiltersChange(current => ({ ...current, position: e.target.value }))}
-          >
-            <option value="all">모든 포지션</option>
-            {Object.entries(positionNames).map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="muted nine-position-filter-note">9인제 학습 역할로 영상을 찾아요. 태그는 기초 연습을 연결하는 참고 분류이며, 여러 역할이 같은 영상을 활용할 수 있어요. 원본 영상의 경기 방식과 전문 역할은 그대로이며, 태그 없는 영상은 ‘모든 포지션’에서 볼 수 있어요.</p>
+        <div className="filter-bar">
+          <label className="search-field">
+            <Search size={19} />
+            <input
+              aria-label="영상 제목 검색 또는 포지션명 검색"
+              placeholder="제목·포지션 검색"
+              value={search}
+              onChange={(e) => onFiltersChange(current => ({ ...current, search: e.target.value }))}
+            />
+          </label>
+          <label className="select-field">
+            <span>포지션 (9인제)</span>
+            <select
+              aria-label="포지션 (9인제)"
+              value={position}
+              onChange={(e) => onFiltersChange(current => ({ ...current, position: e.target.value }))}
+            >
+              <option value="all">모든 포지션</option>
+              {Object.entries(positionNames).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="tabs video-category-tabs" aria-label="영상 카테고리">
           {videoCategoryTabs.map(
             ([id, name]) => (
@@ -578,35 +577,43 @@ function Videos({
             ),
           )}
         </div>
-      <div className="result-count">
-        총 <b>{list.length}</b>개 영상<span>{collection === "practice" ? "내가 정한 연습 순서" : "최신 날짜순"}</span>
+        <details className="catalog-help">
+          <summary>영상 저장과 포지션 분류 안내</summary>
+          <p>다시 볼 영상은 즐겨찾기에, 연습할 영상은 내 연습 목록에 담아보세요. 이 브라우저에 저장되며, 브라우저 데이터를 지우면 목록도 지워져요.</p>
+          <p>9인제 학습 역할로 영상을 찾아요. 태그는 기초 연습을 연결하는 참고 분류이며, 여러 역할이 같은 영상을 활용할 수 있어요. 원본 영상의 경기 방식과 전문 역할은 그대로이며, 태그 없는 영상은 ‘모든 포지션’에서 볼 수 있어요.</p>
+        </details>
       </div>
-      {collection === "practice" && practiceIds.length > 0 && <p className="practice-hint">
-        {filtered ? <>검색·필터를 초기화하면 연습 순서를 바꿀 수 있어요. <button type="button" className="text-link" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection })}>검색·필터 초기화</button></>
-          : "위·아래 버튼으로 순서를 바꾸고, 영상을 눌러 차례대로 연습해 보세요."}
-      </p>}
-      <DataState resource={resource} label="영상 목록" />
-      {resource.status === "ready" &&
-        (list.length ? (
-          <VideoCards videos={list} practiceIds={collection === "practice" ? practiceIds : undefined} reorderDisabled={filtered} showStorageNotice={false} />
-        ) : collection !== "all" && !filtered ? (
-          <div className="empty library-empty">
-            <h3>{collection === "favorites" ? "즐겨찾는 영상을 모아보세요" : "나만의 연습 순서를 만들어보세요"}</h3>
-            <p>{collection === "favorites" ? "영상의 별 버튼을 누르면 이곳에서 다시 볼 수 있어요." : "영상에서 ‘연습 목록에 담기’를 누르면 이곳에 모여요."}</p>
-            <button type="button" className="button secondary small" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: "all" })}>전체 영상 찾아보기</button>
-          </div>
-        ) : (
-          <EmptyVideos
-            reset={
-              filtered
-                ? () => {
-                    onFiltersChange({ search: "", category: "all", position: "all", collection });
-                  }
-                : undefined
-            }
-          />
-        ))}
-    </>
+      <div className="catalog-results">
+        <div className="result-count">
+          총 <b>{list.length}</b>개 영상<span>{collection === "practice" ? "내가 정한 연습 순서" : "최신 날짜순"}</span>
+        </div>
+        {collection === "practice" && practiceIds.length > 0 && <p className="practice-hint">
+          {filtered ? <>검색·필터를 초기화하면 연습 순서를 바꿀 수 있어요. <button type="button" className="text-link" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection })}>검색·필터 초기화</button></>
+            : "위·아래 버튼으로 순서를 바꾸고, 영상을 눌러 차례대로 연습해 보세요."}
+        </p>}
+        <DataState resource={resource} label="영상 목록" />
+        {resource.status === "ready" &&
+          (list.length ? (
+            <VideoCards videos={list} practiceIds={collection === "practice" ? practiceIds : undefined} reorderDisabled={filtered} showStorageNotice={false} />
+          ) : collection !== "all" && !filtered ? (
+            <div className="empty library-empty">
+              <h3>{collection === "favorites" ? "즐겨찾는 영상을 모아보세요" : "나만의 연습 순서를 만들어보세요"}</h3>
+              <p>{collection === "favorites" ? "영상의 별 버튼을 누르면 이곳에서 다시 볼 수 있어요." : "영상에서 ‘연습 목록에 담기’를 누르면 이곳에 모여요."}</p>
+              <button type="button" className="button secondary small" onClick={() => onFiltersChange({ search: "", category: "all", position: "all", collection: "all" })}>전체 영상 찾아보기</button>
+            </div>
+          ) : (
+            <EmptyVideos
+              reset={
+                filtered
+                  ? () => {
+                      onFiltersChange({ search: "", category: "all", position: "all", collection });
+                    }
+                  : undefined
+              }
+            />
+          ))}
+      </div>
+    </div>
   );
 }
 function VideoDetail({
@@ -1586,13 +1593,42 @@ function Editor({ videos }: { videos: Resource<Video> }) {
     </>
   );
 }
+type VideoListOrigin = {
+  route: "videos" | "pro";
+  filters: VideoFilters;
+  cardHash: string;
+  index: number;
+  offset: number;
+};
+
+function restoreVideoCard(container: HTMLElement, origin: VideoListOrigin) {
+  const cards = Array.from(container.querySelectorAll<HTMLAnchorElement>("a.video-card"));
+  // Removing a favorite in its detail view can leave only its neighbors in the list.
+  const card = cards.find(item => item.hash === origin.cardHash) ?? cards[Math.min(origin.index, cards.length - 1)];
+  if (!card) {
+    window.scrollTo(0, 0);
+    const collection = container.querySelector<HTMLButtonElement>('.collection-tabs [aria-pressed="true"]');
+    (collection ?? container).focus({ preventScroll: true });
+    return;
+  }
+  const rect = card.getBoundingClientRect();
+  const offset = Math.max(44 - rect.height, Math.min(origin.offset, window.innerHeight - 44));
+  card.focus({ preventScroll: true });
+  window.scrollBy(0, rect.top - offset);
+}
+
 export default function App() {
   const [route, setRoute] = useState(location.hash.slice(2) || "home"),
     [menu, setMenu] = useState(false);
   // Keep list controls while visiting a detail or another lesson in this tab.
   const [videoFilters, setVideoFilters] = useState<VideoFilters>({ search: "", category: "all", position: "all" });
   const [proFilters, setProFilters] = useState<VideoFilters>({ search: "", category: "pro", position: "all" });
-  const [videoListRoute, setVideoListRoute] = useState<"videos" | "pro">(location.hash === "#/pro" ? "pro" : "videos");
+  const listOrigin = useRef<VideoListOrigin | null>(
+    route.startsWith("video/") ? history.state?.videoListOrigin ?? null : null,
+  );
+  const returnToCard = useRef<VideoListOrigin | null>(null);
+  const focusAfterNavigation = useRef(false);
+  const [videoListRoute, setVideoListRoute] = useState<"videos" | "pro">(listOrigin.current?.route ?? "videos");
   const main = useRef<HTMLElement>(null);
   const videos = useData<Video>("videos", validateVideos),
     terms = useData<Term>("terms"),
@@ -1600,19 +1636,64 @@ export default function App() {
     positions = useData<Position>("positions"),
     quizzes = useData<Quiz>("quizzes"),
     rules = useData<Rule>("rules");
+  function rememberListCard(event: React.MouseEvent<HTMLElement>) {
+    if (route !== "videos" && route !== "pro") return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const card = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.video-card");
+    if (!card) return;
+    listOrigin.current = {
+      route, filters: route === "pro" ? proFilters : videoFilters, cardHash: card.hash,
+      index: Array.from(event.currentTarget.querySelectorAll("a.video-card")).indexOf(card),
+      offset: card.getBoundingClientRect().top,
+    };
+  }
   useEffect(() => {
-    const update = () => {
+    const previousRestoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    const update = (event: HashChangeEvent) => {
       const nextRoute = location.hash.slice(2) || "home";
+      const fromDetail = new URL(event.oldURL).hash.startsWith("#/video/");
+      const origin = listOrigin.current;
+      returnToCard.current = null;
+      if (nextRoute.startsWith("video/")) {
+        // Each detail history entry keeps its original list, including through related videos.
+        listOrigin.current = history.state?.videoListOrigin ??
+          (fromDetail || origin?.cardHash === location.hash ? origin : null);
+        if (listOrigin.current) {
+          history.replaceState({ ...history.state, videoListOrigin: listOrigin.current }, "");
+        }
+        setVideoListRoute(listOrigin.current?.route ?? "videos");
+      } else {
+        if (fromDetail && origin && nextRoute === origin.route) {
+          returnToCard.current = origin;
+          const setFilters = origin.route === "pro" ? setProFilters : setVideoFilters;
+          setFilters(origin.filters);
+        }
+        listOrigin.current = null;
+      }
+      focusAfterNavigation.current = true;
       setRoute(nextRoute);
-      if (nextRoute === "videos" || nextRoute === "pro") setVideoListRoute(nextRoute);
-      else if (!nextRoute.startsWith("video/")) setVideoListRoute("videos");
       setMenu(false);
-      window.scrollTo(0, 0);
-      requestAnimationFrame(() => main.current?.focus());
     };
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      history.scrollRestoration = previousRestoration;
+    };
   }, []);
+  useLayoutEffect(() => {
+    if (!focusAfterNavigation.current || !main.current) return;
+    const origin = returnToCard.current;
+    if (origin && videos.status === "loading") return;
+    focusAfterNavigation.current = false;
+    returnToCard.current = null;
+    if (origin && videos.status === "ready") {
+      restoreVideoCard(main.current, origin);
+    } else {
+      window.scrollTo(0, 0);
+      main.current.focus({ preventScroll: true });
+    }
+  }, [route, videos.status]);
   const [page, rawId] = route.split("/");
   const activeMenu = page === "pro" || page === "video" ? "videos" : page === "skill" ? "skills" : page;
   let id = "";
@@ -1729,6 +1810,7 @@ export default function App() {
       </header>
       <main
         id="main"
+        onClickCapture={rememberListCard}
         tabIndex={-1}
         ref={main}
         className="container"

@@ -5,6 +5,7 @@ import {
   validDate,
   validateVideos,
   filterVideos,
+  positionNames,
   rotatedPlayers,
   quizScore,
 } from "../src/lib";
@@ -80,6 +81,22 @@ describe("metadata validation and filtering", () => {
       expect(filterVideos([legacy,fresh],'','all',original)).toEqual(filterVideos([legacy,fresh],'','all',current));
       expect(legacy.positionTags).toEqual([original]);
     }
+  });
+  it("returns the same ordered videos for each role name and its filter", () => {
+    const catalog = validateVideos(JSON.parse(readFileSync("public/data/videos.json", "utf8")));
+    for (const [role, name] of Object.entries(positionNames)) {
+      expect(filterVideos(catalog, name)).toEqual(filterVideos(catalog, "", "all", role));
+    }
+  });
+  it("uses learning tags for role names and respects other active filters", () => {
+    const both = { ...video, id: "both", positionTags: ["middle", "libero"] };
+    const defense = { ...video, id: "defense", positionTags: ["defense"] };
+    const mention = { ...video, id: "mention", title: "수비 담당 인터뷰", positionTags: [] };
+    const videos = [both, defense, mention];
+    expect(filterVideos(videos, " 수비담당 ", "club", "center")).toEqual([both]);
+    expect(filterVideos(videos, "수비 담당", "pro")).toEqual([]);
+    expect(filterVideos(videos, "수비 담당")).toEqual([both, defense]);
+    expect(filterVideos(videos, "인터뷰")).toEqual([mention]);
   });
 });
 describe("learning data", () => {
