@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   VIDEO_LIBRARY_KEY,
   emptyVideoLibrary,
+  markPracticeOpened,
   movePracticeItem,
   parseVideoLibrary,
   readVideoLibrary,
@@ -61,6 +62,28 @@ describe("video library schema and order", () => {
 });
 
 describe("video library storage boundaries", () => {
+  it("resumes a saved video by ID after a new visit or a reorder, and forgets it on removal", () => {
+    const storage = memoryStorage(JSON.stringify({ version: 1, favorites: ["a"], practice: ["a", "b"] }));
+    let current = readVideoLibrary(storage);
+    expect(current.library.practiceResumeId).toBeUndefined();
+    current = updateVideoLibrary(storage, current, library => markPracticeOpened(library, "unsaved"));
+    expect(storage.writes).toHaveLength(0);
+    current = updateVideoLibrary(storage, current, library => markPracticeOpened(library, "b"));
+    current = updateVideoLibrary(storage, current, library => markPracticeOpened(library, "b"));
+    expect(storage.writes).toHaveLength(1);
+    current = updateVideoLibrary(storage, current, library => movePracticeItem(library, "b", -1));
+    expect(readVideoLibrary(storage).library).toEqual({
+      version: 1, favorites: ["a"], practice: ["b", "a"], practiceResumeId: "b",
+    });
+    updateVideoLibrary(storage, current, library => toggleLibraryItem(library, "practice", "b"));
+    expect(readVideoLibrary(storage).library).toEqual({ version: 1, favorites: ["a"], practice: ["a"] });
+  });
+
+  it("retains the queue when an old resume ID no longer belongs to it", () => {
+    const raw = JSON.stringify({ version: 1, favorites: ["v2"], practice: ["v1"], practiceResumeId: "v2" });
+    expect(parseVideoLibrary(raw)).toEqual({ version: 1, favorites: ["v2"], practice: ["v1"] });
+  });
+
   it("reorders visible neighbors while preserving unavailable catalog IDs", () => {
     const library = { version: 1 as const, favorites: [], practice: ["v1", "unavailable", "v2"] };
     expect(movePracticeItem(library, "v1", 1, ["v1", "v2"]).practice).toEqual(["v2", "unavailable", "v1"]);

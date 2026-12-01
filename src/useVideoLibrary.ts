@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Video } from "./lib";
 
 export const VIDEO_LIBRARY_KEY = "volleyball-video-library-v1";
 export type VideoLibrary = {
   version: 1;
   favorites: string[];
   practice: string[];
+  practiceResumeId?: string;
 };
 type LibraryList = "favorites" | "practice";
 type LibraryStorage = Pick<Storage, "getItem" | "setItem">;
@@ -32,13 +34,28 @@ export function parseVideoLibrary(raw: string | null): VideoLibrary {
     Array.isArray(ids) && ids.every(id => typeof id === "string" && id.trim().length > 0);
   if (row.version !== 1 || !validIds(row.favorites) || !validIds(row.practice))
     throw Error("영상 목록 버전 또는 항목 오류");
-  return { version: 1, favorites: [...new Set(row.favorites)], practice: [...new Set(row.practice)] };
+  const library: VideoLibrary = { version: 1, favorites: [...new Set(row.favorites)], practice: [...new Set(row.practice)] };
+  if (typeof row.practiceResumeId === "string" && library.practice.includes(row.practiceResumeId))
+    library.practiceResumeId = row.practiceResumeId;
+  return library;
 }
 
 export function toggleLibraryItem(library: VideoLibrary, list: LibraryList, id: string): VideoLibrary {
   if (!id.trim()) return library;
   const ids = library[list];
-  return { ...library, [list]: ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id] };
+  const next = { ...library, [list]: ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id] };
+  if (list === "practice" && library.practiceResumeId === id) delete next.practiceResumeId;
+  return next;
+}
+
+export function markPracticeOpened(library: VideoLibrary, id: string): VideoLibrary {
+  if (!library.practice.includes(id) || library.practiceResumeId === id) return library;
+  return { ...library, practiceResumeId: id };
+}
+
+export function availablePracticeVideos(library: VideoLibrary, catalog: readonly Video[]): Video[] {
+  const byId = new Map(catalog.map(video => [video.id, video]));
+  return library.practice.flatMap(id => byId.get(id) ?? []);
 }
 
 export function movePracticeItem(library: VideoLibrary, id: string, direction: -1 | 1, visibleIds?: readonly string[]): VideoLibrary {
@@ -129,8 +146,9 @@ export function useVideoLibrary() {
   const toggleFavorite = useCallback((id: string) => change(library => toggleLibraryItem(library, "favorites", id)), [change]);
   const togglePractice = useCallback((id: string) => change(library => toggleLibraryItem(library, "practice", id)), [change]);
   const movePractice = useCallback((id: string, direction: -1 | 1, visibleIds?: readonly string[]) => change(library => movePracticeItem(library, id, direction, visibleIds)), [change]);
+  const openPractice = useCallback((id: string) => change(library => markPracticeOpened(library, id)), [change]);
 
-  return { library: snapshot.library, toggleFavorite, togglePractice, movePractice, storageMessage: snapshot.storageMessage };
+  return { library: snapshot.library, toggleFavorite, togglePractice, movePractice, openPractice, storageMessage: snapshot.storageMessage };
 }
 
 export type VideoLibraryController = ReturnType<typeof useVideoLibrary>;

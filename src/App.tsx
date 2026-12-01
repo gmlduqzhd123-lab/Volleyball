@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ShareInstall from "./ShareInstall";
 import { LibraryNotice, PracticeOrder, useLibrary, VideoSaveActions } from "./VideoLibrary";
+import { availablePracticeVideos } from "./useVideoLibrary";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -304,6 +305,10 @@ function Home({
   skills: Resource<Skill>;
 }) {
   const club = filterVideos(videos.data, "", "club").slice(0, 6);
+  const { library } = useLibrary();
+  const practice = availablePracticeVideos(library, videos.data);
+  const resumeIndex = Math.max(0, practice.findIndex(video => video.id === library.practiceResumeId));
+  const resume = practice[resumeIndex];
   return (
     <>
       <section className="hero">
@@ -317,18 +322,24 @@ function Home({
             <br />
             우리 모두 <span>배구왕!</span>
           </h1>
-          <p>
+          {resume ? <p className="home-practice-title">
+            <span>내 연습 목록 · {resumeIndex + 1} / {practice.length}</span>
+            <strong>{resume.title}</strong>
+          </p> : <p>
             아홉 명이 함께 뛰는 즐거움, 하나씩 배우는 자신감.
             <br />
             9인제의 첫 패스부터 경기까지, 함께 배워요.
-          </p>
+          </p>}
           <div className="hero-actions">
-            <LinkButton to="beginner">배구 처음 배우기</LinkButton>
+            {resume
+              ? <LinkButton to={`video/${encodeURIComponent(resume.id)}`}>내 연습 이어하기</LinkButton>
+              : <LinkButton to="beginner">배구 처음 배우기</LinkButton>}
             <a className="text-link" href="#/videos">
               <CirclePlay size={20} />
               배구 영상 보기
             </a>
           </div>
+          {resume && <LibraryNotice />}
           <div className="hero-bottom">
             <span className="avatar-stack">
               <i>배</i>
@@ -413,7 +424,7 @@ function Home({
           </a>
         </div>
       </section>
-      <section className="section">
+      {(!resume || club.length > 0) && <section className="section">
         <div className="section-heading">
           <div>
             <span className="eyebrow">OUR MATCHES</span>
@@ -453,7 +464,7 @@ function Home({
               </div>
             </div>
           ))}
-      </section>
+      </section>}
       <section className="section">
         <div className="section-heading">
           <div>
@@ -493,6 +504,21 @@ function Home({
   );
 }
 type VideoFilters = { search: string; category: string; position: string; collection?: "all" | "favorites" | "practice" };
+type VideoListRoute = "videos" | "pro" | `videos/position/${string}`;
+const roleListPrefix = "videos/position/";
+
+function isVideoListRoute(route: string): route is VideoListRoute {
+  return route === "videos" || route === "pro" ||
+    (route.startsWith(roleListPrefix) && Object.hasOwn(positionNames, route.slice(roleListPrefix.length)));
+}
+
+function initialVideoFilters(route: VideoListRoute): VideoFilters {
+  if (route.startsWith(roleListPrefix)) {
+    return { search: "", category: "skill", position: route.slice(roleListPrefix.length) };
+  }
+  return { search: "", category: route === "pro" ? "pro" : "all", position: "all" };
+}
+
 function Videos({
   resource,
   filters,
@@ -623,10 +649,18 @@ function VideoDetail({
 }: {
   resource: Resource<Video>;
   id: string;
-  listRoute: "videos" | "pro";
+  listRoute: VideoListRoute;
 }) {
   const [play, setPlay] = useState(false);
   const v = resource.data.find((v) => v.id === id);
+  const { library, openPractice } = useLibrary();
+  const practice = availablePracticeVideos(library, resource.data);
+  const practiceIndex = practice.findIndex(video => video.id === id);
+  const inPractice = practiceIndex >= 0;
+  const nextPractice = inPractice ? practice[practiceIndex + 1] : undefined;
+  useEffect(() => {
+    if (inPractice) openPractice(id);
+  }, [id, inPractice, openPractice]);
   if (resource.status !== "ready")
     return <DataState resource={resource} label="영상 목록" />;
   if (!v)
@@ -689,6 +723,15 @@ function VideoDetail({
           <ExternalLink size={16} />
         </a>
       </div>
+      {practiceIndex >= 0 && (
+        <div className="practice-sequence">
+          <p>내 연습 목록 · {practiceIndex + 1} / {practice.length}</p>
+          {nextPractice && <>
+            <strong>{nextPractice.title}</strong>
+            <LinkButton to={`video/${encodeURIComponent(nextPractice.id)}`}>다음 연습</LinkButton>
+          </>}
+        </div>
+      )}
       <h2>함께 볼 영상</h2>
       <VideoCards
         showStorageNotice={false}
@@ -781,30 +824,27 @@ function Beginner({
           </div>
           <DataState resource={terms} label="용어 사전" />
           <div className="terms-grid">
-            {list.map((t) => (
-              <article className="term-card" key={t.id}>
-                <span className="tag">{t.topic}</span>
-                <h3>{t.name}</h3>
-                <p>{t.summary}</p>
-                <div className="example">
-                  <span>쉽게 말하면</span>
-                  {t.example}
-                </div>
-                <a
-                  className="text-link"
-                  href={
-                    t.topic === "포지션"
-                      ? "#/positions"
-                      : t.topic === "경기"
-                        ? "#/quiz"
-                        : "#/skills"
-                  }
-                >
-                  관련 학습
-                  <ArrowRight size={15} />
+            {list.map((t) => {
+              const roleTerm = t.topic === "포지션" && Object.hasOwn(positionNames, t.id);
+              const lesson = roleTerm ? `positions/${t.id}`
+                : t.topic === "포지션" ? "positions" : t.topic === "경기" ? "quiz" : "skills";
+              return (
+                <a className="term-card" key={t.id} href={`#/${lesson}`}
+                  aria-label={`${t.name} ${roleTerm ? "역할 설명 보기" : "관련 학습"}`}>
+                  <span className="tag">{t.topic}</span>
+                  <h3>{t.name}</h3>
+                  <p>{t.summary}</p>
+                  <div className="example">
+                    <span>쉽게 말하면</span>
+                    {t.example}
+                  </div>
+                  <span className="text-link">
+                    {roleTerm ? "코트에서 역할 보기" : "관련 학습"}
+                    <ArrowRight size={15} />
+                  </span>
                 </a>
-              </article>
-            ))}
+              );
+            })}
           </div>
           {terms.status === "ready" && !list.length && (
             <div className="empty">
@@ -1053,13 +1093,27 @@ const courtPositions = [
   { name: "후위 중앙 · 센터 백", location: "네트를 바라볼 때, 엔드라인 쪽 뒤편의 가운데예요.", role: "가운데 깊숙이 오는 공을 받아요. 동료와 소리로 알려 주며 뒤쪽 빈 공간을 함께 지켜요." },
   { name: "후위 오른쪽 · 라이트 백", location: "네트를 바라볼 때, 엔드라인 쪽 뒤편의 오른쪽이에요.", role: "오른쪽 깊숙이 오는 서브와 공격을 받아요. 받은 공을 동료가 이어갈 수 있게 보내요." },
 ];
-function Positions({ resource }: { resource: Resource<Position> }) {
+// Learning example, not a required lineup or an official numbering system.
+const roleBySpot = ["left", "center", "right", "defense", "setter", "defense", "defense", "defense", "defense"];
+function Positions({ resource, videos, initialRole = "" }: {
+  resource: Resource<Position>;
+  videos: Resource<Video>;
+  initialRole?: string;
+}) {
   const [server, setServer] = useState(1),
-    [spot, setSpot] = useState(1);
-  // Learning example, not a required lineup or an official numbering system.
-  const roleBySpot = ["left", "center", "right", "defense", "setter", "defense", "defense", "defense", "defense"];
+    [spot, setSpot] = useState(() => Math.max(1, roleBySpot.indexOf(initialRole) + 1));
+  const roleDetail = useRef<HTMLDivElement>(null);
+  const openedLinkedRole = useRef(false);
   const selected = roleBySpot[spot - 1];
   const p = resource.data.find((p) => p.id === selected);
+  const practiceVideoCount = videos.status === "ready"
+    ? filterVideos(videos.data, "", "skill", selected).length : undefined;
+  useEffect(() => {
+    if (!p || initialRole !== selected || openedLinkedRole.current || !roleDetail.current) return;
+    openedLinkedRole.current = true;
+    roleDetail.current.focus({ preventScroll: true });
+    roleDetail.current.scrollIntoView({ block: "start" });
+  }, [initialRole, selected, p]);
   function selectRole(id: string) {
     if (selected !== id) {
       const index = roleBySpot.indexOf(id);
@@ -1116,7 +1170,7 @@ function Positions({ resource }: { resource: Resource<Position> }) {
               </>}
             </dl>
             <button type="button" className="button small secondary court-role-jump" onClick={() => {
-              const detail = document.getElementById("role-detail");
+              const detail = roleDetail.current;
               detail?.focus({ preventScroll: true });
               detail?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             }}>선수 {spot} 역할 설명 보기</button>
@@ -1150,7 +1204,7 @@ function Positions({ resource }: { resource: Resource<Position> }) {
             ))}
           </div>
           {p && (
-            <div id="role-detail" className="role-description" tabIndex={-1} aria-live="polite" aria-atomic="true">
+            <div id="role-detail" ref={roleDetail} className="role-description" tabIndex={-1} aria-live="polite" aria-atomic="true">
               <p className="selected-role-location">선수 {spot} · {activePosition.name} · 학습용 역할 예시</p>
               <p>{activePosition.location}</p>
               <span className="eyebrow">{p.subtitle}</span>
@@ -1167,6 +1221,11 @@ function Positions({ resource }: { resource: Resource<Position> }) {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
+              {practiceVideoCount !== 0 && (
+                <a className="button small" href={`#/videos/position/${selected}`}>
+                  {p.name} 연습 영상 {practiceVideoCount !== undefined && `${practiceVideoCount}편 `}보기
+                </a>
+              )}
             </div>
           )}
         </section>
@@ -1594,7 +1653,7 @@ function Editor({ videos }: { videos: Resource<Video> }) {
   );
 }
 type VideoListOrigin = {
-  route: "videos" | "pro";
+  route: VideoListRoute;
   filters: VideoFilters;
   cardHash: string;
   index: number;
@@ -1621,14 +1680,13 @@ export default function App() {
   const [route, setRoute] = useState(location.hash.slice(2) || "home"),
     [menu, setMenu] = useState(false);
   // Keep list controls while visiting a detail or another lesson in this tab.
-  const [videoFilters, setVideoFilters] = useState<VideoFilters>({ search: "", category: "all", position: "all" });
-  const [proFilters, setProFilters] = useState<VideoFilters>({ search: "", category: "pro", position: "all" });
+  const [listFilters, setListFilters] = useState<Partial<Record<VideoListRoute, VideoFilters>>>({});
   const listOrigin = useRef<VideoListOrigin | null>(
     route.startsWith("video/") ? history.state?.videoListOrigin ?? null : null,
   );
   const returnToCard = useRef<VideoListOrigin | null>(null);
   const focusAfterNavigation = useRef(false);
-  const [videoListRoute, setVideoListRoute] = useState<"videos" | "pro">(listOrigin.current?.route ?? "videos");
+  const [videoListRoute, setVideoListRoute] = useState<VideoListRoute>(listOrigin.current?.route ?? "videos");
   const main = useRef<HTMLElement>(null);
   const videos = useData<Video>("videos", validateVideos),
     terms = useData<Term>("terms"),
@@ -1637,12 +1695,12 @@ export default function App() {
     quizzes = useData<Quiz>("quizzes"),
     rules = useData<Rule>("rules");
   function rememberListCard(event: React.MouseEvent<HTMLElement>) {
-    if (route !== "videos" && route !== "pro") return;
+    if (!isVideoListRoute(route)) return;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const card = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a.video-card");
     if (!card) return;
     listOrigin.current = {
-      route, filters: route === "pro" ? proFilters : videoFilters, cardHash: card.hash,
+      route, filters: listFilters[route] ?? initialVideoFilters(route), cardHash: card.hash,
       index: Array.from(event.currentTarget.querySelectorAll("a.video-card")).indexOf(card),
       offset: card.getBoundingClientRect().top,
     };
@@ -1666,8 +1724,10 @@ export default function App() {
       } else {
         if (fromDetail && origin && nextRoute === origin.route) {
           returnToCard.current = origin;
-          const setFilters = origin.route === "pro" ? setProFilters : setVideoFilters;
-          setFilters(origin.filters);
+          setListFilters(previous => ({ ...previous, [origin.route]: origin.filters }));
+        } else if (nextRoute.startsWith(roleListPrefix) && isVideoListRoute(nextRoute)) {
+          // A fresh role lesson opens its own videos, even after an earlier filtered visit.
+          setListFilters(previous => ({ ...previous, [nextRoute]: initialVideoFilters(nextRoute) }));
         }
         listOrigin.current = null;
       }
@@ -1711,11 +1771,15 @@ export default function App() {
       content = <Home videos={videos} skills={skills} />;
       break;
     case "videos":
-      content = <Videos key="videos" resource={videos} filters={videoFilters} onFiltersChange={setVideoFilters} />;
+    case "pro": {
+      const list = isVideoListRoute(route) ? route : page;
+      content = <Videos resource={videos} filters={listFilters[list] ?? initialVideoFilters(list)}
+        onFiltersChange={update => setListFilters(previous => ({
+          ...previous,
+          [list]: typeof update === "function" ? update(previous[list] ?? initialVideoFilters(list)) : update,
+        }))} />;
       break;
-    case "pro":
-      content = <Videos key="pro" resource={videos} filters={proFilters} onFiltersChange={setProFilters} />;
-      break;
+    }
     case "video":
       content = <VideoDetail key={id} resource={videos} id={id} listRoute={videoListRoute} />;
       break;
@@ -1729,7 +1793,7 @@ export default function App() {
       content = <SkillDetail resource={skills} videos={videos} id={id} />;
       break;
     case "positions":
-      content = <Positions resource={positions} />;
+      content = <Positions resource={positions} initialRole={id} videos={videos} />;
       break;
     case "quiz":
       content = <QuizPage resource={quizzes} />;
