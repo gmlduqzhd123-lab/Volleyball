@@ -20,7 +20,18 @@ for (const { engine, width, height, touch } of screens) {
     const browser = await engine.launch();
     try {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
-      const activate = (link: Locator) => touch ? link.tap() : link.click();
+      async function activate(link: Locator) {
+        if (!touch) {
+          await link.click();
+          return;
+        }
+        await link.scrollIntoViewIfNeeded();
+        // Let WebKit commit the scroll to its touch hit-testing viewport first.
+        await page.evaluate(() => new Promise<void>(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }));
+        await link.tap();
+      }
       const [lessonsResponse, videosResponse] = await Promise.all([
         page.request.get(new URL('data/skills.json', base).href),
         page.request.get(new URL('data/videos.json', base).href),
@@ -54,7 +65,9 @@ for (const { engine, width, height, touch } of screens) {
 
         const current = skill.videoIds[0];
         const source = page.locator(`.video-card[href="#/video/${current}"]`);
-        await activate(source.getByRole('heading'));
+        const sourceHeading = source.getByRole('heading');
+        const sourceTitle = await sourceHeading.innerText();
+        await activate(sourceHeading);
         await expect(page.getByRole('heading', { name: '함께 볼 영상', exact: true })).toBeVisible();
         const cards = page.getByRole('region', { name: '함께 볼 영상' }).locator('.video-card');
         await expect(cards).toHaveCount(3);
@@ -70,9 +83,12 @@ for (const { engine, width, height, touch } of screens) {
         await expect(page.locator('iframe')).toHaveCount(0);
         await page.goBack();
         await expect(page).toHaveURL(new URL(`#/video/${current}`, base).href);
+        await expect(page.getByRole('heading', { name: sourceTitle, level: 1, exact: true })).toBeVisible();
         await page.goBack();
         await expect(page).toHaveURL(new URL(`#/skill/${skill.id}`, base).href);
+        await expect(page.getByRole('heading', { name: skill.name, level: 1, exact: true })).toBeVisible();
         await activate(page.getByRole('link', { name: '기술 교실', exact: true }));
+        await expect(page.getByRole('heading', { name: '배구 기술 교실', exact: true })).toBeVisible();
       }
       expect(drawings.size).toBe(lessons.length);
     } finally {
